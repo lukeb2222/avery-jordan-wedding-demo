@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Image } from "@/image";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Input } from "@/components/ui/input";
 import "./home.css";
 
-const PORTRAIT = "/generated-assets/309fcf538ecb6b969326146146836a2d6e368c47e4a95ae8ff57764795c04f31.webp";
+const PORTRAIT = "/generated-assets/6c4a505705f65121b0ae08ec0cd522a466fa7626d6de5aedf4df3f33cebf1932.webp";
 const VENUE = "/generated-assets/b442304cc9767155d80d665be5994e7712eb47bc8fa2e5217cd569601c64bc73.webp";
 const HANDS = "/generated-assets/42bd8bf2db0cec5ee3083e467e58f1ec497d417045c161df3e14f25842c740f7.webp";
 
@@ -144,28 +144,43 @@ function ReplySheet() {
 }
 
 export function Home() {
+  const [barHidden, setBarHidden] = useState(false);
+  useEffect(() => {
+    const el = document.getElementById("rsvp");
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setBarHidden(e.isIntersecting), { threshold: 0.05 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   return (
     <div className="wd">
       <p className="margin-note meta">Sample wedding · for demonstration only</p>
       <main>
         <header className="open wrap">
-          <p className="meta">We’re getting married</p>
-          <h1 style={{ marginTop: 14 }}>Avery &amp; Jordan</h1>
-          <p className="date meta">Saturday, June 12, 2027</p>
-          <p className="place">Prairie Bend Farm · near Peoria, Illinois</p>
-          <a href="#reply" className="btn-line">RSVP</a>
+          <div className="open-text">
+            <p className="meta kicker">Together with their families</p>
+            <h1><span>Avery</span><span className="amp" aria-hidden="true">&amp;</span><span className="sr-only"> and </span><span>Jordan</span></h1>
+            <p className="invite">request the pleasure of your company at their wedding</p>
+            <div className="dateblock" aria-label="Saturday, June 12, 2027">
+              <span className="dow">Saturday</span>
+              <span className="num" aria-hidden="true">12</span>
+              <span className="mon">June<br />2027</span>
+            </div>
+            <p className="place">Prairie Bend Farm<br /><span>near Peoria, Illinois</span></p>
+            <a href="#reply" className="btn-line btn-solid">RSVP</a>
+          </div>
           <figure className="portrait">
-            <Image src={PORTRAIT} alt="Avery and Jordan standing close together, laughing, in front of prairie grasses and a tree line" width={314} height={419} priority />
-            <figcaption className="meta">Avery &amp; Jordan, last autumn</figcaption>
+            <Image src={PORTRAIT} alt="A weathered stone arch in a garden wall, softly covered in white climbing roses and ivy" width={560} height={720} priority />
           </figure>
         </header>
+        <a href="#reply" className="rsvp-bar btn-line btn-solid" data-hidden={barHidden ? "true" : undefined}>RSVP · Kindly reply by May 1</a>
 
         <section className="chapter wrap" aria-labelledby="weekend">
           <h2 id="weekend">The weekend</h2>
           {days.map((d) => (
             <div key={d.day}>
               <p className="meta day">{d.day}</p>
-              <ol className="tl" style={{ borderTop: "1px solid #808080", marginTop: 8 }}>
+              <ol className="tl" >
                 {d.rows.map(([t, h, p]) => (
                   <li key={t + h}><span className="t">{t}</span><div><h3>{h}</h3><p>{p}</p></div></li>
                 ))}
