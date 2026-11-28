@@ -35,12 +35,17 @@ type ImageProps = Omit<
  * whatever width its page gives it: Build draws a picture wider than its place (twice it, for high-density screens), so a
  * phone takes a size near its screen's width rather than the whole picture.
  */
-export function Image({ src, alt, width, height, priority = false, sizes, ...img }: ImageProps) {
+// A static export under a repository subpath (GitHub Pages) sets Vite's base: site-root paths gain it, and the sized
+// copies, which only a published Foundable site serves, are left out. On the Foundable build the base is "/", a no-op.
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+export function Image({ src: rawSrc, alt, width, height, priority = false, sizes, ...img }: ImageProps) {
   // The picture itself is described as wider than the widest size (a site carries that size only of a wider picture) and
   // no narrower than its page shows it, so a screen needing more than every size takes the picture itself, and never a
   // size narrower than it needs.
+  const src = base && rawSrc.startsWith("/") ? base + rawSrc : rawSrc;
   const widest = generatedImageWidths[generatedImageWidths.length - 1];
-  const srcSet = generatedPicture.test(src)
+  const srcSet = !base && generatedPicture.test(src)
     ? [...generatedImageWidths.map((candidate) => `${src}?w=${candidate} ${candidate}w`),
       `${src} ${Math.max(Math.ceil(width), widest + 1)}w`].join(", ")
     : undefined;
